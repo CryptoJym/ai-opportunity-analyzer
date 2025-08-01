@@ -1,0 +1,45 @@
+openapi: 3.0.0
+info:
+  title: AI Opportunity Analyzer API
+  version: 1.0.0
+  description: Automated business opportunity analysis using AI
+
+servers:
+  - url: https://api.analyzer.example.com/v1
+    description: Production
+  - url: https://staging-api.analyzer.example.com/v1
+    description: Staging
+
+paths:
+  /analysis:
+    post:
+      summary: Submit new analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  format: uri
+                businessDescription:
+                  type: string
+                priority:
+                  type: string
+                  enum: [standard, premium]
+      responses:
+        '202':
+          description: Analysis accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analysisId:
+                    type: string
+                  status:
+                    type: string
+                  trackingUrl:
+                    type: string

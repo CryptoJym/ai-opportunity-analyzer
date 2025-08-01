@@ -1,0 +1,29 @@
+groups:
+  - name: analyzer-alerts
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (sum(rate(analysis_requests_total{status="failed"}[5m])) /
+           sum(rate(analysis_requests_total[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High analysis failure rate: {{ $value | humanizePercentage }}"
+
+      - alert: SlowAnalysis
+        expr: histogram_quantile(0.95, rate(analysis_duration_seconds_bucket[5m])) > 60
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 analysis time exceeds 60 seconds"
+
+      - alert: LLMAPIDown
+        expr: sum(rate(llm_api_errors_total[1m])) > 10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM API experiencing high error rate"

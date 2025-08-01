@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: analyzer_db
+      POSTGRES_USER: analyzer
+      POSTGRES_PASSWORD: secure_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+
+  ingestion-service:
+    build: ./services/ingestion
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://analyzer:secure_password@postgres:5432/analyzer_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "3001:3000"
+
+  analysis-service:
+    build: ./services/analysis
+    environment:
+      - DATABASE_URL=postgresql://analyzer:secure_password@postgres:5432/analyzer_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
+  redis_data:

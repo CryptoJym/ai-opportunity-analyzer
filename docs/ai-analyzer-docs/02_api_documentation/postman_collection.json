@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "AI Analyzer API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Submit Analysis",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://example.com\",\n  \"priority\": \"standard\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/analysis",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "analysis"
+          ]
+        }
+      }
+    }
+  ]
+}
